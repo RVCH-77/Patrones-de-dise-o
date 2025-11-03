@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MVVM - Gestión de Usuarios</title>
+    <style>
+        body { 
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; 
+            background: #f5f7fb; 
+            margin: 0; 
+        } 
+        
+        header { 
+            background: #fff; 
+            padding: 16px 24px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06); 
+        } 
+        
+        .topbar { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+        } 
+        
+        .brand { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+        } 
+        
+        .logo { 
+            width: 32px; 
+            height: 32px; 
+            background: #1f6feb; 
+            color: #fff; 
+            border-radius: 6px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: 600; 
+        } 
+        
+        .brand h1 { 
+            margin: 0; 
+            font-size: 18px; 
+            color: #24292f; 
+        } 
+        
+        nav a { 
+            color: #656d76; 
+            text-decoration: none; 
+            margin-right: 16px; 
+            font-size: 14px; 
+        } 
+        
+        nav a:hover { 
+            color: #1f6feb; 
+        } 
+        
+        .actions button { 
+            padding: 8px 12px; 
+            background: #f6f8fa; 
+            color: #24292f; 
+            border: 1px solid #d0d7de; 
+            border-radius: 6px; 
+            font-size: 12px; 
+            cursor: pointer; 
+        } 
+        
+        .actions button:hover { 
+            background: #f3f4f6; 
+        } 
+        
+        main { 
+            max-width: 980px; 
+            margin: 24px auto; 
+            padding: 0 16px; 
+        } 
+        
+        .card { 
+            background: #fff; 
+            border-radius: 12px; 
+            padding: 16px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            margin-bottom: 16px; 
+        } 
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 16px; 
+        } 
+        
+        .full-width { 
+            grid-column: 1 / -1; 
+        } 
+        
+        .card h2 {
+            margin: 0 0 16px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #24292f;
+        }
+        
+        label { 
+            display: block; 
+            font-size: 13px; 
+            color: #333; 
+            margin-bottom: 6px; 
+            font-weight: 500; 
+        } 
+        
+        input { 
+            width: 100%; 
+            padding: 10px 12px; 
+            border: 1px solid #d0d7de; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            box-sizing: border-box; 
+        } 
+        
+        input:focus { 
+            outline: none; 
+            border-color: #1f6feb; 
+            box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.1); 
+        } 
+        
+        .card button { 
+            margin-top: 10px; 
+            padding: 10px 19px; 
+            background: #1f6feb; 
+            color: #fff; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: 600; 
+            cursor: pointer; 
+        } 
+        
+        .card button:hover { 
+            background: #1558c0; 
+        } 
+        
+        .btn-secondary { 
+            background: #6c757d !important; 
+        } 
+        
+        .btn-secondary:hover { 
+            background: #5a6268 !important; 
+        } 
+        
+        .btn-danger { 
+            background: #dc3545 !important; 
+        } 
+        
+        .btn-danger:hover { 
+            background: #c82333 !important; 
+        } 
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+        } 
+        
+        th, td { 
+            padding: 10px; 
+            border-bottom: 1px solid #e5e7eb; 
+            text-align: left; 
+        } 
+        
+        th { 
+            background: #f0f3fa; 
+            font-weight: 600; 
+        } 
+        
+        .msg { 
+            margin-top: 12px; 
+            font-size: 13px; 
+            padding: 8px 12px; 
+            border-radius: 6px; 
+        } 
+        
+        .error { 
+            color: #b00020; 
+            background: #ffeaea; 
+            border: 1px solid #ffcdd2; 
+        } 
+        
+        .success { 
+            color: #0b6e2c; 
+            background: #e8f5e8; 
+            border: 1px solid #c8e6c9; 
+        } 
+        
+        .search-container { 
+            display: flex; 
+            gap: 8px; 
+            align-items: end; 
+        } 
+        
+        .search-container > div { 
+            flex: 1; 
+        } 
+        
+        .search-container button { 
+            margin-top: 0; 
+        } 
+        
+        .field { 
+            margin-bottom: 12px; 
+        } 
+        
+        .button-container { 
+            display: flex; 
+            gap: 8px; 
+            margin-top: 16px; 
+        } 
+        
+        .hidden { 
+            display: none; 
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: #f6f8fa;
+            border: 1px solid #d0d7de;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f6feb;
+        }
+
+        .stat-card p {
+            margin: 0;
+            font-size: 13px;
+            color: #656d76;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin: 0 4px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-edit {
+            background: #238636;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #1f7a2e;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            background: #f6f8fa;
+            color: #24292f;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #f3f4f6;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #1f6feb;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #656d76;
+        }
+        
+        @media (max-width: 768px) { 
+            .topbar { 
+                flex-direction: column; 
+                gap: 12px; 
+                align-items: flex-start; 
+            } 
+            
+            .grid { 
+                grid-template-columns: 1fr; 
+            } 
+            
+            .search-container { 
+                flex-direction: column; 
+                align-items: stretch; 
+            } 
+            
+            .button-container { 
+                flex-direction: column; 
+            } 
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="topbar">
+            <div class="brand">
+                <div class="logo">M</div>
+                <h1>MVVM - Gestión de Usuarios</h1>
+            </div>
+            <nav>
+                <a href="/menu">Inicio</a>
+            </nav>
+            <div class="actions">
+                <button onclick="try{localStorage.removeItem('token')}catch{}; window.location.href='/'">Cerrar sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="messageContainer" class="msg hidden"></div>
+
+        <div class="grid">
+            <!-- Crear Usuario -->
+            <section class="card">
+                <h2>📝 Crear Usuario</h2>
+                <form id="userForm">
+                    <div class="field">
+                        <label for="username">Nombre de Usuario</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <div class="button-container">
+                        <button type="submit">Crear Usuario</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Buscar Usuarios -->
+            <section class="card">
+                <h2>🔍 Buscar Usuarios</h2>
+                <div class="search-container">
+                    <div class="field">
+                        <label for="searchTerm">Término de búsqueda</label>
+                        <input type="text" id="searchTerm" placeholder="Buscar por nombre o email">
+                    </div>
+                    <button onclick="searchUsers()">Buscar</button>
+                </div>
+                <div class="button-container">
+                    <button onclick="clearSearch()" class="btn-secondary">Limpiar</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Lista de Usuarios -->
+        <section class="card full-width">
+            <h2>👥 Lista de Usuarios</h2>
+            <div id="loadingIndicator" class="loading hidden">Cargando usuarios...</div>
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Email</th>
+                        <th>Fecha Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr><td colspan="5" style="text-align: center;">Cargando usuarios...</td></tr>
+                </tbody>
+            </table>
+            
+            <!-- Paginación -->
+            <div id="paginationContainer" class="pagination hidden">
+                <button id="prevBtn" onclick="previousPage()">Anterior</button>
+                <span id="pageInfo">Página 1 de 1</span>
+                <button id="nextBtn" onclick="nextPage()">Siguiente</button>
+            </div>
+        </section>
+
+        <!-- Formulario de Edición (Oculto por defecto) -->
+        <section id="editSection" class="card full-width hidden">
+            <h2>✏️ Editar Usuario</h2>
+            <form id="editForm">
+                <input type="hidden" id="editUserId">
+                <div class="grid">
+                    <div class="field">
+                        <label for="editUsername">Nombre de Usuario</label>
+                        <input type="text" id="editUsername" name="username" required>
+                    </div>
+                    <div class="field">
+                        <label for="editEmail">Email</label>
+                        <input type="email" id="editEmail" name="email" required>
+                    </div>
+                    <div class="field">
+                        <label for="editPassword">Nueva Contraseña (opcional)</label>
+                        <input type="password" id="editPassword" name="password" placeholder="Dejar vacío para mantener actual">
+                    </div>
+                </div>
+                <div class="button-container">
+                    <button type="submit">Actualizar Usuario</button>
+                    <button type="button" onclick="cancelEdit()" class="btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </section>
+    <script type="module">
+        import { UserViewModel } from '/mvvm/static/ViewModels/UserViewModel.js';
+
+        // Inicializar ViewModel
+        const viewModel = new UserViewModel();
+
+        // Referencias a elementos del DOM
+        const messageContainer = document.getElementById('messageContainer');
+        const userForm = document.getElementById('userForm');
+        const editForm = document.getElementById('editForm');
+        const editSection = document.getElementById('editSection');
+        const usersTableBody = document.getElementById('usersTableBody');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const paginationContainer = document.getElementById('paginationContainer');
+
+        // Función para mostrar mensajes
+        function showMessage(message, type = 'success') {
+            messageContainer.className = `msg ${type}`;
+            messageContainer.textContent = message;
+            messageContainer.classList.remove('hidden');
+            
+            setTimeout(() => {
+                messageContainer.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Función para actualizar la vista
+        function updateView() {
+            updateUsersTable();
+            updatePagination();
+            updateLoadingState();
+            updateErrors();
+        }
+
+        // Actualizar tabla de usuarios
+        function updateUsersTable() {
+            const users = viewModel.paginatedUsers;
+            
+            if (users.length === 0) {
+                usersTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No se encontraron usuarios</td></tr>';
+                return;
+            }
+
+            usersTableBody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.username}</td>
+                    <td>${user.email}</td>
+                    <td>${user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}</td>
+                    <td>
+                        <button onclick="editUser(${user.id})" class="action-btn btn-edit">Editar</button>
+                        <button onclick="deleteUser(${user.id})" class="action-btn btn-danger">Eliminar</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Actualizar paginación
+        function updatePagination() {
+            const totalPages = viewModel.totalPages;
+            const currentPage = viewModel.currentPage;
+            
+            if (totalPages <= 1) {
+                paginationContainer.classList.add('hidden');
+                return;
+            }
+            
+            paginationContainer.classList.remove('hidden');
+            document.getElementById('pageInfo').textContent = `Página ${currentPage} de ${totalPages}`;
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages;
+        }
+
+        // Actualizar estado de carga
+        function updateLoadingState() {
+            if (viewModel.isLoading) {
+                loadingIndicator.classList.remove('hidden');
+                document.getElementById('usersTable').style.opacity = '0.5';
+            } else {
+                loadingIndicator.classList.add('hidden');
+                document.getElementById('usersTable').style.opacity = '1';
+            }
+        }
+
+        // Actualizar errores
+        function updateErrors() {
+            if (viewModel.error) {
+                showMessage(viewModel.error, 'error');
+                viewModel.clearError();
+            }
+        }
+
+        // Event Listeners
+        userForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const userData = {
+                username: formData.get('username'),
+                email: formData.get('email'),
+                password: formData.get('password')
+            };
+
+            try {
+                await viewModel.createUser(userData);
+                showMessage('Usuario creado exitosamente');
+                userForm.reset();
+                updateView();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        });
+
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const userId = document.getElementById('editUserId').value;
+            const userData = {
+                username: formData.get('username'),
+                email: formData.get('email')
+            };
+
+            if (formData.get('password')) {
+                userData.password = formData.get('password');
+            }
+
+            try {
+                await viewModel.updateUser(userId, userData);
+                showMessage('Usuario actualizado exitosamente');
+                cancelEdit();
+                updateView();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        });
+
+        // Funciones globales
+        window.searchUsers = async () => {
+            const searchTerm = document.getElementById('searchTerm').value.trim();
+            if (searchTerm) {
+                await viewModel.searchUsers(searchTerm);
+            } else {
+                await viewModel.loadUsers();
+            }
+            updateView();
+        };
+
+        window.clearSearch = async () => {
+            document.getElementById('searchTerm').value = '';
+            await viewModel.loadUsers();
+            updateView();
+        };
+
+        window.editUser = async (userId) => {
+            const user = viewModel.users.find(u => u.id == userId);
+            if (user) {
+                document.getElementById('editUserId').value = user.id;
+                document.getElementById('editUsername').value = user.username;
+                document.getElementById('editEmail').value = user.email;
+                document.getElementById('editPassword').value = '';
+                
+                editSection.classList.remove('hidden');
+                editSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        };
+
+        window.cancelEdit = () => {
+            editSection.classList.add('hidden');
+            editForm.reset();
+        };
+
+        window.deleteUser = async (userId) => {
+            if (confirm('¿Está seguro de que desea eliminar este usuario?')) {
+                try {
+                    await viewModel.deleteUser(userId);
+                    showMessage('Usuario eliminado exitosamente');
+                    updateView();
+                } catch (error) {
+                    showMessage(error.message, 'error');
+                }
+            }
+        };
+
+        window.previousPage = async () => {
+            await viewModel.previousPage();
+            updateView();
+        };
+
+        window.nextPage = async () => {
+            await viewModel.nextPage();
+            updateView();
+        };
+
+        // Suscribirse a cambios del ViewModel
+        viewModel.subscribe(updateView);
+
+        // Cargar datos iniciales
+        document.addEventListener('DOMContentLoaded', async () => {
+            await viewModel.loadUsers();
+            updateView();
+        });
+    </script>
+</body>
+</html>

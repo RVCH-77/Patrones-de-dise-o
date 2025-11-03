@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Menú Principal</title>
+    <style>
+      :root { --primary:#1f6feb; --bg:#f5f7fb; --card:#fff; --text:#0f172a; --muted:#5b6b7c; }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background: var(--bg); color: var(--text); }
+      header { background: var(--card); padding: 16px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); position: sticky; top:0; }
+      .topbar { display:flex; align-items:center; gap:16px; flex-wrap: wrap; }
+      .brand { display:flex; align-items:center; gap:10px; }
+      .brand .logo { width:28px; height:28px; border-radius:8px; background: var(--primary); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; }
+      .brand h1 { font-size:18px; margin:0; }
+      main { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+      .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:16px; }
+      .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+      .card h2 { font-size:16px; margin:0 0 8px; }
+      .card p { margin:0 0 12px; color: var(--muted); font-size:13px; }
+      .card button { padding: 10px 12px; background: var(--primary); color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer; }
+      .card button:disabled { opacity:.6; cursor:not-allowed; }
+      nav { margin-bottom: 16px; display:flex; gap:8px; }
+      nav a { text-decoration:none; color: var(--primary); font-weight:600; }
+      .userbar { margin-left:auto; color: var(--muted); font-size:13px; }
+      .actions { margin-left:auto; display:flex; gap:8px; }
+      .actions button { padding: 10px 12px; background: var(--primary); color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer; }
+      @media (max-width: 640px) {
+        nav, .actions, .brand, .userbar { width: 100%; }
+        .actions button { width: 100%; }
+        .userbar { margin-left: 0; text-align: left; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">A</div>
+          <h1>Menú Principal</h1>
+        </div>
+        <nav>
+          <a href="/menu">Inicio</a>
+        </nav>
+        <div class="userbar" id="userbar"></div>
+        <div class="actions">
+          <button onclick="try{localStorage.removeItem('token')}catch{}; window.location.href='/'">Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="grid">
+        <div class="card">
+          <h2>DAO Usuarios</h2>
+          <p>Gestión completa de usuarios con patrón DAO.</p>
+          <button onclick="window.location.href='/dao/usuarios-page'">Abrir módulo</button>
+        </div>
+        <div class="card">
+          <h2>MVC Usuarios</h2>
+          <p>Gestión de usuarios con patrón MVC.</p>
+          <button onclick="window.location.href='/mvc/usuarios'">Abrir módulo</button>
+        </div>
+        <div class="card">
+          <h2>Ejemplo CQRS</h2>
+          <p>Gestión de usuarios con patrón CQRS (Command Query Responsibility Segregation).</p>
+          <button onclick="window.location.href='/cqrs'">Abrir módulo</button>
+        </div>
+        
+        <div class="card">
+          <h2>Ejemplo de MVVM-CQRS</h2>
+          <p>Gestión de usuarios con patrón MVVM-CQRS.</p>
+          <button onclick="window.location.href='/mvvm'"  >Abrir módulo</button>
+        </div>
+        <div class="card">
+          <h2>MVP</h2>
+          <p>Funcionalidades básicas con patrón MVP.</p>
+          <button onclick="window.location.href='/mvp/usuarios'" >Abrir módulo</button>
+        </div>
+        <div class="card">
+          <h2>Acerca de</h2>
+          <p>Información del sistema y versión.</p>
+          <button onclick="alert('No sirve XD')">Ver detalles</button>
+        </div>
+      </div>
+    </main>
+    <script>
+      // Muestra usuario básico si hay token guardado
+      const token = localStorage.getItem('token');
+      const userbar = document.getElementById('userbar');
+      if (token) {
+        userbar.textContent = 'Sesión activa';
+      } else {
+        userbar.innerHTML = 'No autenticado — <a href="/">Iniciar sesión</a>';
+      }
+    </script>
+  </body>
+  </html>

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CQRS - Gestión de Usuarios</title>
+    <style>
+        body { 
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; 
+            background: #f5f7fb; 
+            margin: 0; 
+        } 
+        
+        header { 
+            background: #fff; 
+            padding: 16px 24px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06); 
+        } 
+        
+        .topbar { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+        } 
+        
+        .brand { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+        } 
+        
+        .logo { 
+            width: 32px; 
+            height: 32px; 
+            background: #1f6feb; 
+            color: #fff; 
+            border-radius: 6px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: 600; 
+        } 
+        
+        .brand h1 { 
+            margin: 0; 
+            font-size: 18px; 
+            color: #24292f; 
+        } 
+        
+        nav a { 
+            color: #656d76; 
+            text-decoration: none; 
+            margin-right: 16px; 
+            font-size: 14px; 
+        } 
+        
+        nav a:hover { 
+            color: #1f6feb; 
+        } 
+        
+        .actions button { 
+            padding: 8px 12px; 
+            background: #f6f8fa; 
+            color: #24292f; 
+            border: 1px solid #d0d7de; 
+            border-radius: 6px; 
+            font-size: 12px; 
+            cursor: pointer; 
+        } 
+        
+        .actions button:hover { 
+            background: #f3f4f6; 
+        } 
+        
+        main { 
+            max-width: 980px; 
+            margin: 24px auto; 
+            padding: 0 16px; 
+        } 
+        
+        .card { 
+            background: #fff; 
+            border-radius: 12px; 
+            padding: 16px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            margin-bottom: 16px; 
+        } 
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 16px; 
+        } 
+        
+        .full-width { 
+            grid-column: 1 / -1; 
+        } 
+        
+        .card h2 {
+            margin: 0 0 16px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #24292f;
+        }
+        
+        label { 
+            display: block; 
+            font-size: 13px; 
+            color: #333; 
+            margin-bottom: 6px; 
+            font-weight: 500; 
+        } 
+        
+        input { 
+            width: 100%; 
+            padding: 10px 12px; 
+            border: 1px solid #d0d7de; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            box-sizing: border-box; 
+        } 
+        
+        input:focus { 
+            outline: none; 
+            border-color: #1f6feb; 
+            box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.1); 
+        } 
+        
+        .card button { 
+            margin-top: 10px; 
+            padding: 10px 19px; 
+            background: #1f6feb; 
+            color: #fff; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: 600; 
+            cursor: pointer; 
+        } 
+        
+        .card button:hover { 
+            background: #1558c0; 
+        } 
+        
+        .btn-secondary { 
+            background: #6c757d !important; 
+        } 
+        
+        .btn-secondary:hover { 
+            background: #5a6268 !important; 
+        } 
+        
+        .btn-danger { 
+            background: #dc3545 !important; 
+        } 
+        
+        .btn-danger:hover { 
+            background: #c82333 !important; 
+        } 
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+        } 
+        
+        th, td { 
+            padding: 10px; 
+            border-bottom: 1px solid #e5e7eb; 
+            text-align: left; 
+        } 
+        
+        th { 
+            background: #f0f3fa; 
+            font-weight: 600; 
+        } 
+        
+        .msg { 
+            margin-top: 12px; 
+            font-size: 13px; 
+            padding: 8px 12px; 
+            border-radius: 6px; 
+        } 
+        
+        .error { 
+            color: #b00020; 
+            background: #ffeaea; 
+            border: 1px solid #ffcdd2; 
+        } 
+        
+        .success { 
+            color: #0b6e2c; 
+            background: #e8f5e8; 
+            border: 1px solid #c8e6c9; 
+        } 
+        
+        .search-container { 
+            display: flex; 
+            gap: 8px; 
+            align-items: end; 
+        } 
+        
+        .search-container > div { 
+            flex: 1; 
+        } 
+        
+        .search-container button { 
+            margin-top: 0; 
+        } 
+        
+        .field { 
+            margin-bottom: 12px; 
+        } 
+        
+        .button-container { 
+            display: flex; 
+            gap: 8px; 
+            margin-top: 16px; 
+        } 
+        
+        .hidden { 
+            display: none; 
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: #f6f8fa;
+            border: 1px solid #d0d7de;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f6feb;
+        }
+
+        .stat-card p {
+            margin: 0;
+            font-size: 13px;
+            color: #656d76;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin: 0 4px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-edit {
+            background: #238636;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #1f7a2e;
+        }
+        
+        @media (max-width: 768px) { 
+            .topbar { 
+                flex-direction: column; 
+                gap: 12px; 
+                align-items: flex-start; 
+            } 
+            
+            .grid { 
+                grid-template-columns: 1fr; 
+            } 
+            
+            .search-container { 
+                flex-direction: column; 
+                align-items: stretch; 
+            } 
+            
+            .button-container { 
+                flex-direction: column; 
+            } 
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="topbar">
+            <div class="brand">
+                <div class="logo">C</div>
+                <h1>CQRS - Gestión de Usuarios</h1>
+            </div>
+            <nav>
+                <a href="/menu">Inicio</a>
+            </nav>
+            <div class="actions">
+                <button onclick="try{localStorage.removeItem('token')}catch{}; window.location.href='/'">Cerrar sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="messageContainer" class="msg hidden"></div>
+
+
+        <div class="grid">
+            <!-- Crear Usuario (Comando) -->
+            <section class="card">
+                <h2> Crear Usuario</h2>
+                <form id="createUserForm">
+                    <div class="field">
+                        <label for="createUsername">Nombre de Usuario</label>
+                        <input type="text" id="createUsername" name="username" required>
+                    </div>
+                    <div class="field">
+                        <label for="createEmail">Email</label>
+                        <input type="email" id="createEmail" name="email">
+                    </div>
+                    <div class="field">
+                        <label for="createPassword">Contraseña</label>
+                        <input type="password" id="createPassword" name="password" required>
+                    </div>
+                    <div class="button-container">
+                        <button type="submit">Crear Usuario</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Buscar Usuarios (Query) -->
+            <section class="card">
+                <h2> Buscar Usuarios</h2>
+                <div class="search-container">
+                    <div class="field">
+                        <label for="searchUsername">Por Nombre de Usuario</label>
+                        <input type="text" id="searchUsername" placeholder="Ingrese nombre de usuario">
+                    </div>
+                    <button onclick="searchByUsername()">Buscar</button>
+                </div>
+                <div class="search-container">
+                    <div class="field">
+                        <label for="searchId">Por ID</label>
+                        <input type="number" id="searchId" placeholder="Ingrese ID del usuario">
+                    </div>
+                    <button onclick="searchById()">Buscar</button>
+                </div>
+                <div class="button-container">
+                    <button onclick="loadAllUsers()" class="btn-secondary">Mostrar Todos</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Lista de Usuarios -->
+        <section class="card full-width">
+            <h2> Lista de Usuarios</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Email</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr><td colspan="4" style="text-align: center;">Cargando usuarios...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+      
+        <!-- Formulario de Actualización (Oculto por defecto) -->
+        <section id="updateSection" class="card full-width hidden">
+            <h2> Actualizar Usuario</h2>
+            <form id="updateUserForm">
+                <input type="hidden" id="updateUserId">
+                <div class="grid">
+                    <div class="field">
+                        <label for="updateUsername">Nombre de Usuario</label>
+                        <input type="text" id="updateUsername" name="username">
+                    </div>
+                    <div class="field">
+                        <label for="updateEmail">Email</label>
+                        <input type="email" id="updateEmail" name="email">
+                    </div>
+                    <div class="field">
+                        <label for="updatePassword">Nueva Contraseña (opcional)</label>
+                        <input type="password" id="updatePassword" name="password" placeholder="Dejar vacío para mantener actual">
+                    </div>
+                </div>
+                <div class="button-container">
+                    <button type="submit">Actualizar Usuario</button>
+                    <button type="button" onclick="cancelUpdate()" class="btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE = '/api/cqrs';
+
+        // Función para mostrar mensajes
+        function showMessage(message, type = 'success') {
+            const messageContainer = document.getElementById('messageContainer');
+            messageContainer.className = `msg ${type}`;
+            messageContainer.textContent = message;
+            messageContainer.classList.remove('hidden');
+            
+            setTimeout(() => {
+                messageContainer.classList.add('hidden');
+            }, 5000);
+        }
+
+        // ========== COMANDOS (Escritura) ==========
+
+        // Manejar formulario de crear usuario
+        document.getElementById('createUserForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const userData = {
+                username: formData.get('username').trim(),
+                email: formData.get('email').trim(),
+                password: formData.get('password').trim()
+            };
+
+            if (!userData.username || !userData.password) {
+                showMessage('Nombre de usuario y contraseña son obligatorios', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(`Usuario creado exitosamente. ID: ${data.data.id}`);
+                    this.reset();
+                    loadAllUsers();
+                } else {
+                    showMessage(data.message || 'Error al crear usuario', 'error');
+                }
+            } catch (error) {
+                showMessage('Error de conexión al crear usuario', 'error');
+                console.error('Error:', error);
+            }
+        });
+
+        // Manejar formulario de actualizar usuario
+        document.getElementById('updateUserForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const id = document.getElementById('updateUserId').value;
+            const updateData = {};
+            
+            if (formData.get('username').trim()) updateData.username = formData.get('username').trim();
+            if (formData.get('email').trim()) updateData.email = formData.get('email').trim();
+            if (formData.get('password').trim()) updateData.password = formData.get('password').trim();
+
+            if (Object.keys(updateData).length === 0) {
+                showMessage('Debe proporcionar al menos un campo para actualizar', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('Usuario actualizado exitosamente');
+                    cancelUpdate();
+                    loadAllUsers();
+                } else {
+                    showMessage(data.message || 'Error al actualizar usuario', 'error');
+                }
+            } catch (error) {
+                showMessage('Error de conexión al actualizar usuario', 'error');
+                console.error('Error:', error);
+            }
+        });
+
+        // Eliminar usuario
+        async function deleteUser(id) {
+            if (!confirm('¿Está seguro de que desea eliminar este usuario?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('Usuario eliminado exitosamente');
+                    loadAllUsers();
+                } else {
+                    showMessage(data.message || 'Error al eliminar usuario', 'error');
+                }
+            } catch (error) {
+                showMessage('Error de conexión al eliminar usuario', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // ========== CONSULTAS (Lectura) ==========
+
+        // Buscar por nombre de usuario
+        async function searchByUsername() {
+            const username = document.getElementById('searchUsername').value.trim();
+
+            if (!username) {
+                showMessage('Nombre de usuario es obligatorio', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/search?username=${encodeURIComponent(username)}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayUsers(data.data);
+                    showMessage(`${data.data.length} usuarios encontrados`);
+                } else {
+                    showMessage(data.message || 'No se encontraron usuarios', 'error');
+                    displayUsers([]);
+                }
+            } catch (error) {
+                showMessage('Error de conexión al buscar usuarios', 'error');
+                console.error('Error:', error);
+                displayUsers([]);
+            }
+        }
+
+        // Buscar por ID
+        async function searchById() {
+            const id = document.getElementById('searchId').value.trim();
+
+            if (!id) {
+                showMessage('ID del usuario es obligatorio', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/${id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayUsers([data.data]);
+                    showMessage('Usuario encontrado');
+                } else {
+                    showMessage(data.message || 'Usuario no encontrado', 'error');
+                    displayUsers([]);
+                }
+            } catch (error) {
+                showMessage('Error de conexión al buscar usuario', 'error');
+                console.error('Error:', error);
+                displayUsers([]);
+            }
+        }
+
+        // Cargar todos los usuarios
+        async function loadAllUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/users`);
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    // La nueva API devuelve result.data.users en lugar de result.data directamente
+                    const users = result.data.users || result.data;
+                    displayUsers(users);
+                    showMessage('Usuarios cargados exitosamente', 'success');
+                } else {
+                    showMessage(result.message || 'Error al cargar usuarios', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error al cargar usuarios', 'error');
+            }
+        }
+
+        // Mostrar usuarios en la tabla
+        function displayUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No se encontraron usuarios</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id_usuario}</td>
+                    <td>${user.usuario}</td>
+                    <td>${user.email || 'N/A'}</td>
+                    <td>
+                        <button onclick="editUser(${user.id_usuario}, '${user.usuario}', '${user.email || ''}')">Editar</button>
+                        <button onclick="deleteUser(${user.id_usuario})" class="btn-danger">Eliminar</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Editar usuario
+        function editUser(id, username, email) {
+            document.getElementById('updateUserId').value = id;
+            document.getElementById('updateUsername').value = username;
+            document.getElementById('updateEmail').value = email;
+            document.getElementById('updatePassword').value = '';
+            
+            document.getElementById('updateSection').classList.remove('hidden');
+            document.getElementById('updateSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Cancelar actualización
+        function cancelUpdate() {
+            document.getElementById('updateSection').classList.add('hidden');
+            document.getElementById('updateUserForm').reset();
+            document.getElementById('updateUserId').value = '';
+        }
+
+        // Cargar estadísticas
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const data = await response.json();
+                
+                const container = document.getElementById('statsContainer');
+                if (!container) {
+                    console.error('Elemento statsContainer no encontrado');
+                    showMessage('Error: Elemento de estadísticas no encontrado', 'error');
+                    return;
+                }
+                
+                if (data.success) {
+                    container.innerHTML = `
+                        <div class="stat-card">
+                            <h3>${data.data.totalUsers}</h3>
+                            <p>Total de Usuarios</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>${data.data.cqrsPattern || 'CQRS'}</h3>
+                            <p>Patrón Arquitectónico</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>${data.data.version || '1.0'}</h3>
+                            <p>Versión del Sistema</p>
+                        </div>
+                    `;
+                    showMessage('Estadísticas cargadas correctamente');
+                } else {
+                    showMessage(data.message || 'Error al cargar estadísticas', 'error');
+                }
+            } catch (error) {
+                showMessage('Error de conexión al cargar estadísticas', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // Cargar usuarios al iniciar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllUsers();
+            loadStats();
+        });
+
+        // Health check
+        async function healthCheck() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                console.log('Health check:', data);
+            } catch (error) {
+                console.error('Health check failed:', error);
+            }
+        }
+
+        // Ejecutar health check cada 30 segundos
+        setInterval(healthCheck, 30000);
+    </script>
+</body>
+</html>
